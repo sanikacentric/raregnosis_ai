@@ -69,7 +69,7 @@ Same model, same cases, same output schema:
 Requires Python 3.11+.
 
 ```bash
-git clone https://github.com/sanikacentric/agentic_ai_rare_disease.git && cd agentic_ai_rare_disease
+git clone https://github.com/sanikacentric/raregnosis_ai.git && cd raregnosis_ai
 python -m venv .venv && source .venv/bin/activate      # Windows: .venv\Scripts\activate
 pip install -e ".[dev,dashboard]"
 pytest -q                                              # 32 tests (1 is Windows-only), no network or API key needed
