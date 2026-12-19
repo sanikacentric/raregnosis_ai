@@ -1,0 +1,22 @@
+{
+  "model": "offline-ranker",
+  "snapshot_as_of": "2025-02-28",
+  "split": "eval",
+  "configs": [
+    "A",
+    "B",
+    "C",
+    "D"
+  ],
+  "repeats": 1,
+  "literature": "none",
+  "guard": {
+    "tau": 0.95,
+    "distinctive_ic": 5.0,
+    "unexplained_credit": 0.5,
+    "max_unexplained": 0
+  },
+  "effort": "medium",
+  "budget_usd": 50.0,
+  "n_cases": 32
+}

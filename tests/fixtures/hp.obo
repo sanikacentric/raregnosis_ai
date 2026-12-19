@@ -1,0 +1,73 @@
+format-version: 1.2
+data-version: hp/releases/test
+
+[Term]
+id: HP:0000001
+name: All
+
+[Term]
+id: HP:0000118
+name: Phenotypic abnormality
+is_a: HP:0000001 ! All
+
+[Term]
+id: HP:0000707
+name: Abnormality of the nervous system
+is_a: HP:0000118 ! Phenotypic abnormality
+
+[Term]
+id: HP:0001250
+name: Seizure
+synonym: "Epileptic seizure" EXACT []
+is_a: HP:0000707 ! Abnormality of the nervous system
+
+[Term]
+id: HP:0002069
+name: Generalized seizure
+is_a: HP:0001250 ! Seizure
+
+[Term]
+id: HP:0000478
+name: Abnormality of the eye
+is_a: HP:0000118 ! Phenotypic abnormality
+
+[Term]
+id: HP:0000501
+name: Glaucoma
+is_a: HP:0000478 ! Abnormality of the eye
+
+[Term]
+id: HP:0000152
+name: Abnormality of head or neck
+is_a: HP:0000118 ! Phenotypic abnormality
+
+[Term]
+id: HP:0000252
+name: Microcephaly
+alt_id: HP:0005484
+is_a: HP:0000152 ! Abnormality of head or neck
+
+[Term]
+id: HP:0001507
+name: Growth abnormality
+is_a: HP:0000118 ! Phenotypic abnormality
+
+[Term]
+id: HP:0004322
+name: Short stature
+is_a: HP:0001507 ! Growth abnormality
+
+[Term]
+id: HP:0000924
+name: Abnormality of the skeletal system
+is_a: HP:0000118 ! Phenotypic abnormality
+
+[Term]
+id: HP:0002650
+name: Scoliosis
+is_a: HP:0000924 ! Abnormality of the skeletal system
+
+[Term]
+id: HP:9999999
+name: Obsolete thing
+is_obsolete: true

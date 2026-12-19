@@ -1,0 +1,14 @@
+__pycache__/
+*.egg-info/
+.venv/
+.vscode/
+.env
+data/raw/*
+!data/raw/.gitkeep
+results/*
+!results/.gitkeep
+.pytest_cache/
+
+# keep the bundled sample so the demo app works out of the box
+!results/sample-offline-ranker/
+!results/sample-offline-ranker/**
