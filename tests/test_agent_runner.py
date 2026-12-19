@@ -1,12 +1,12 @@
 import json
 
 from conftest import FakeClient, answer, response, tool_use
-from unlisted.agent import run_case
-from unlisted.cohorts import Case
-from unlisted.config import Settings
-from unlisted.guard import GuardConfig
-from unlisted.runner import Budget, BudgetExceeded, Experiment, cost_usd
-from unlisted.tools import ToolBox
+from raregnosis_ai.agent import run_case
+from raregnosis_ai.cohorts import Case
+from raregnosis_ai.config import Settings
+from raregnosis_ai.guard import GuardConfig
+from raregnosis_ai.runner import Budget, BudgetExceeded, Experiment, cost_usd
+from raregnosis_ai.tools import ToolBox
 
 CASE = Case(case_id="known-x", cohort="known", split="eval", hpo_terms=["HP:0002069", "HP:0000252"],
             labels=["OMIM:100001"], label_names=["Alpha syndrome"], genes=["GENEA"])
@@ -88,7 +88,7 @@ def test_resume_skips_completed(kb, tmp_path):
 
 
 def test_offline_ranker_end_to_end(kb, tmp_path):
-    from unlisted.offline import OfflineClient
+    from raregnosis_ai.offline import OfflineClient
     exp = _experiment(kb, OfflineClient(), tmp_path)
     exp.run([CASE], configs=("A", "B", "C", "D"), workers=1)
     recs = {json.loads(l)["config"]: json.loads(l) for l in (tmp_path / "runs.jsonl").read_text().splitlines()}

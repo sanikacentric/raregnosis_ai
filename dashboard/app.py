@@ -1,4 +1,4 @@
-"""Unlisted demo app: streamlit run dashboard/app.py"""
+"""Raregnosis AI demo app: streamlit run dashboard/app.py"""
 
 from __future__ import annotations
 
@@ -9,18 +9,18 @@ import altair as alt
 import pandas as pd
 import streamlit as st
 
-from unlisted.metrics import load_runs, selective_curve, summarize
-from unlisted.ontology import Ontology
+from raregnosis_ai.metrics import load_runs, selective_curve, summarize
+from raregnosis_ai.ontology import Ontology
 
-RESULTS = Path(os.environ.get("UNLISTED_RESULTS_DIR", "results"))
-DATA = Path(os.environ.get("UNLISTED_DATA_DIR", "data/raw"))
-CASES = Path(os.environ.get("UNLISTED_CASES", "data/cases.jsonl"))
+RESULTS = Path(os.environ.get("RAREGNOSIS_RESULTS_DIR", "results"))
+DATA = Path(os.environ.get("RAREGNOSIS_DATA_DIR", "data/raw"))
+CASES = Path(os.environ.get("RAREGNOSIS_CASES", "data/cases.jsonl"))
 CFG = {"A": "A · Claude alone", "B": "B · tools, frozen knowledge", "C": "C · tools + BioLit, current",
-       "D": "D · C + UnlistedGuard"}
+       "D": "D · C + RaregnosisGuard"}
 ORDER = list(CFG.values())
 STATUS_COLOR = {"answered": "blue", "abstained": "orange", "error": "red"}
 
-st.set_page_config(page_title="Unlisted · AI knowledge boundaries", page_icon="🧬", layout="wide")
+st.set_page_config(page_title="Raregnosis AI · AI knowledge boundaries", page_icon="🧬", layout="wide")
 
 
 # ---------------- data ----------------
@@ -48,7 +48,7 @@ def pct(x) -> str:
 
 
 # ---------------- header ----------------
-st.title("Unlisted")
+st.title("Raregnosis AI")
 st.markdown("#### Can a Claude agent find rare diseases it was never trained on, and say so honestly when nothing known fits?")
 st.caption("Research prototype · synthetic and published case-report patients · not for clinical use")
 
@@ -60,12 +60,12 @@ with st.sidebar:
         run = st.selectbox("Results", runs, index=len(runs) - 1, format_func=lambda p: p.parent.name)
     else:
         run = None
-        st.info("No results yet. Use the Run live tab or `unlisted run`.")
+        st.info("No results yet. Use the Run live tab or `raregnosis run`.")
     st.divider()
     st.markdown("**Connections**")
     st.markdown(f"Claude API key: {'✅' if os.environ.get('ANTHROPIC_API_KEY') else '—'}")
     st.markdown(f"BioLit MCP: {'✅ configured' if os.environ.get('BIOLIT_MCP_COMMAND') else '— not set'}")
-    st.markdown(f"HPO data: {'✅' if (DATA / 'hp.obo').exists() else '— run `unlisted fetch-data`'}")
+    st.markdown(f"HPO data: {'✅' if (DATA / 'hp.obo').exists() else '— run `raregnosis fetch-data`'}")
 
 df = runs_df(str(run), run.stat().st_mtime) if run else pd.DataFrame()
 summary = summarize(df) if not df.empty else pd.DataFrame()
@@ -95,7 +95,7 @@ if not df.empty:
     model = df["model"].iloc[0]
     if model == "offline-ranker":
         st.warning("This run is the **offline ranker control** (no LLM). It shows what phenotype matching alone does. "
-                   "Run Claude with `unlisted run` to fill in the real comparison.")
+                   "Run Claude with `raregnosis run` to fill in the real comparison.")
     k = st.columns(5)
     a1, c1 = val("A", ["known", "temporal"], "recall_at_1"), val("C", ["known", "temporal"], "recall_at_1")
     k[0].metric("Recall@1 · Claude alone (A)", pct(a1))
@@ -136,7 +136,7 @@ digraph G { rankdir=TB; node [shape=box style="rounded,filled" fontname="Helveti
  claude [label="Claude agent\\nbounded loop · strict tools" fillcolor="#e8e5fb"];
  hpo [label="HPO tools\\nfrozen or current snapshot" fillcolor="#dff3ec"];
  biolit [label="BioLit MCP (stdio)\\nPubMed · NCBI Gene" fillcolor="#ffffff" style="rounded,dashed"];
- guard [label="UnlistedGuard\\nIC-weighted phenotype coverage" fillcolor="#dff3ec"];
+ guard [label="RaregnosisGuard\\nIC-weighted phenotype coverage" fillcolor="#dff3ec"];
  out [label="supported · unverified · possibly unlisted\\n+ candidate genes" fillcolor="#f2f2f2"];
  eval [label="Evaluator\\nmetrics + traces" fillcolor="#f2f2f2"];
  case -> claude; claude -> hpo [dir=both]; claude -> biolit [dir=both]; claude -> guard;
@@ -146,7 +146,7 @@ digraph G { rankdir=TB; node [shape=box style="rounded,filled" fontname="Helveti
         ["A", "None", "Training only", "Baseline"],
         ["B", "HPO tools", "Frozen at model cutoff", "Retrieval when evidence is outdated"],
         ["C", "HPO tools + BioLit MCP", "Current", "Value of fresh knowledge (C vs B)"],
-        ["D", "C + UnlistedGuard", "Current", "Value of verification alone (D vs C)"],
+        ["D", "C + RaregnosisGuard", "Current", "Value of verification alone (D vs C)"],
         ["control", "Phenotype ranker, no LLM", "Current", "Does Claude add value over matching?"],
     ], columns=["Config", "Tools", "Knowledge", "Isolates"]).set_index("Config"))
 
@@ -174,7 +174,7 @@ with tab_results:
             st.caption("Recall@1 before vs after the model's cutoff. A drop for A, recovery for C, is the 'find' result.")
             bar(summary[summary["cohort"].isin(["known", "temporal"])], "recall_at_1", "Recall@1")
             if "temporal" not in set(df["cohort"]):
-                st.caption("No temporal cohort in this run yet: run `unlisted verify-dates` to build it.")
+                st.caption("No temporal cohort in this run yet: run `raregnosis verify-dates` to build it.")
         with r2:
             st.subheader("Retrieval recovery")
             st.caption("Recall@5 for A → B → C: training only, frozen evidence, current evidence.")
@@ -257,7 +257,7 @@ def render_record(r: pd.Series | dict, show_truth: bool = True):
                         f"<span style='color:gray;font-size:0.85em'>{args[:220]}</span>", unsafe_allow_html=True)
     g = d(r.get("guard")) or d(r.get("posthoc_guard"))
     if g:
-        label = "UnlistedGuard" if d(r.get("guard")) else "Guard score (post-hoc, for comparison)"
+        label = "RaregnosisGuard" if d(r.get("guard")) else "Guard score (post-hoc, for comparison)"
         st.markdown(f"**{label}:** `{g.get('decision')}` · coverage **{g.get('coverage')}**"
                     + (f" · unexplained distinctive features: {', '.join(lab(t) for t in g.get('unexplained') or [])}"
                        if g.get("unexplained") else ""))
@@ -330,14 +330,14 @@ with tab_case:
 # ---------------- ④ live ----------------
 @st.cache_resource(show_spinner="Loading knowledge bases...")
 def knowledge(snapshot: str):
-    from unlisted.kb import KnowledgeBase
+    from raregnosis_ai.kb import KnowledgeBase
     ont = ontology()
     return KnowledgeBase.load(DATA, ont), KnowledgeBase.load(DATA, ont, as_of=snapshot)
 
 
 @st.cache_resource(show_spinner="Starting BioLit MCP...")
 def biolit():
-    from unlisted.mcp_client import MCPToolSource
+    from raregnosis_ai.mcp_client import MCPToolSource
     return MCPToolSource.from_env().start()
 
 
@@ -345,12 +345,12 @@ with tab_live:
     st.subheader("Run one case now")
     st.caption("Runs configs C and D on one patient and shows the full trace. Uses your API key and, if configured, BioLit MCP.")
     if ontology() is None:
-        st.error("HPO data missing. Run `unlisted fetch-data` first.")
+        st.error("HPO data missing. Run `raregnosis fetch-data` first.")
     else:
-        from unlisted.cohorts import Case, load_cases
-        from unlisted.config import RELIABLE_CUTOFF, Settings
-        from unlisted.guard import GuardConfig
-        from unlisted.runner import Experiment
+        from raregnosis_ai.cohorts import Case, load_cases
+        from raregnosis_ai.config import RELIABLE_CUTOFF, Settings
+        from raregnosis_ai.guard import GuardConfig
+        from raregnosis_ai.runner import Experiment
 
         mode = st.radio("Patient", ["From the benchmark", "Enter HPO terms"], horizontal=True)
         case = None
@@ -359,7 +359,7 @@ with tab_live:
                 cases = load_cases(CASES)
                 case = st.selectbox("Case", cases, format_func=lambda c: f"{c.cohort} · {c.case_id}")
             else:
-                st.info("No cases file: run `unlisted build-cohorts`.")
+                st.info("No cases file: run `raregnosis build-cohorts`.")
         else:
             raw = st.text_input("HPO IDs, comma separated", "HP:0001250, HP:0000252, HP:0004322")
             terms = [t.strip().upper() for t in raw.split(",") if t.strip()]
@@ -379,7 +379,7 @@ with tab_live:
             snap = RELIABLE_CUTOFF.get(engine, "2025-02-28")
             kb_cur, kb_snap = knowledge(snap)
             if engine == "offline-ranker":
-                from unlisted.offline import OfflineClient
+                from raregnosis_ai.offline import OfflineClient
                 client = OfflineClient()
             else:
                 import anthropic
@@ -401,7 +401,7 @@ with tab_live:
                 with st.container(border=True):
                     patient_card({**case.model_dump(), "label_genes": case.genes}, reveal=bool(case.labels))
                 for rec in recs:
-                    from unlisted.metrics import annotate
+                    from raregnosis_ai.metrics import annotate
                     a = annotate(pd.DataFrame([rec])).iloc[0] if case.labels else pd.Series(rec)
                     st.markdown(f"#### {CFG[rec['config']]}")
                     with st.container(border=True):

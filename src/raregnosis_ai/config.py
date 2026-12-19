@@ -35,13 +35,13 @@ TRAINING_CUTOFF: dict[str, str] = {
 
 @dataclass(frozen=True)
 class Settings:
-    data_dir: Path = Path(os.environ.get("UNLISTED_DATA_DIR", "data/raw"))
-    results_dir: Path = Path(os.environ.get("UNLISTED_RESULTS_DIR", "results"))
-    model: str = os.environ.get("UNLISTED_MODEL", "claude-sonnet-5-5")
-    budget_usd: float = float(os.environ.get("UNLISTED_BUDGET_USD", "50"))
-    max_tool_turns: int = int(os.environ.get("UNLISTED_MAX_TOOL_TURNS", "6"))
-    max_tokens: int = int(os.environ.get("UNLISTED_MAX_TOKENS", "4096"))
-    effort: str | None = os.environ.get("UNLISTED_EFFORT", "medium") or None
+    data_dir: Path = Path(os.environ.get("RAREGNOSIS_DATA_DIR", "data/raw"))
+    results_dir: Path = Path(os.environ.get("RAREGNOSIS_RESULTS_DIR", "results"))
+    model: str = os.environ.get("RAREGNOSIS_MODEL", "claude-sonnet-5-5")
+    budget_usd: float = float(os.environ.get("RAREGNOSIS_BUDGET_USD", "50"))
+    max_tool_turns: int = int(os.environ.get("RAREGNOSIS_MAX_TOOL_TURNS", "6"))
+    max_tokens: int = int(os.environ.get("RAREGNOSIS_MAX_TOKENS", "4096"))
+    effort: str | None = os.environ.get("RAREGNOSIS_EFFORT", "medium") or None
     confident_threshold: float = 0.7
 
 

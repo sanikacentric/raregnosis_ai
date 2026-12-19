@@ -7,9 +7,9 @@ import pytest
 
 def test_mcp_server_exposes_tools(monkeypatch):
     from conftest import FIX
-    monkeypatch.setenv("UNLISTED_DATA_DIR", str(FIX))
-    monkeypatch.setenv("UNLISTED_LITERATURE", "0")
-    from unlisted import mcp_server
+    monkeypatch.setenv("RAREGNOSIS_DATA_DIR", str(FIX))
+    monkeypatch.setenv("RAREGNOSIS_LITERATURE", "0")
+    from raregnosis_ai import mcp_server
     mcp_server._box.cache_clear()
     names = {t.name for t in asyncio.run(mcp_server.server.list_tools())}
     assert {"lookup_hpo", "rank_diseases", "get_disease", "rank_genes", "search_literature", "guard_check"} <= names
@@ -25,19 +25,19 @@ def test_mcp_client_over_real_stdio():
     the same path BioLit MCP takes in a real run."""
     import sys
     from conftest import FIX
-    from unlisted.mcp_client import MCPToolSource
-    src = MCPToolSource([sys.executable, "-m", "unlisted.mcp_server"], prefix="u_", allow=("rank_diseases",),
-                        env={"UNLISTED_DATA_DIR": str(FIX), "UNLISTED_LITERATURE": "0"}, label="unlisted")
+    from raregnosis_ai.mcp_client import MCPToolSource
+    src = MCPToolSource([sys.executable, "-m", "raregnosis_ai.mcp_server"], prefix="u_", allow=("rank_diseases",),
+                        env={"RAREGNOSIS_DATA_DIR": str(FIX), "RAREGNOSIS_LITERATURE": "0"}, label="raregnosis")
     with src:
         assert [t["name"] for t in src.tools] == ["u_rank_diseases"]
         assert src.owns("u_rank_diseases") and not src.owns("rank_diseases")
         out = src.call("u_rank_diseases", {"hpo_ids": ["HP:0000501"], "top_k": 1})
-    assert out.startswith('<untrusted_tool_output source="unlisted">') and "OMIM:100002" in out
+    assert out.startswith('<untrusted_tool_output source="raregnosis">') and "OMIM:100002" in out
 
 
 @pytest.mark.skipif(sys.platform != "win32", reason="Windows path parsing")
 def test_from_env_keeps_windows_backslashes(monkeypatch):
-    from unlisted.mcp_client import MCPToolSource
+    from raregnosis_ai.mcp_client import MCPToolSource
     monkeypatch.setenv("BIOLIT_MCP_COMMAND", r'"C:\Program Files\py\python.exe" -m biolit_mcp')
     assert MCPToolSource.from_env().command == [r"C:\Program Files\py\python.exe", "-m", "biolit_mcp"]
     monkeypatch.setenv("BIOLIT_MCP_COMMAND", r"C:\venv\python.exe C:\biolit\server.py")
@@ -45,7 +45,7 @@ def test_from_env_keeps_windows_backslashes(monkeypatch):
 
 
 def test_toolbox_routes_to_external_source(kb):
-    from unlisted.tools import ToolBox
+    from raregnosis_ai.tools import ToolBox
 
     class Stub:
         tools = [{"name": "biolit_search_pubmed", "description": "x", "input_schema": {"type": "object"}}]

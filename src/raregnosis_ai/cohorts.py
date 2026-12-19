@@ -140,7 +140,7 @@ TEMPORAL_FIELDS = ["disease_id", "name", "first_curated", "n_terms", "genes", "p
 def temporal_candidates(kb: KnowledgeBase, curated_after: str, min_terms: int = 8,
                         real_counts: dict[str, int] | None = None) -> list[dict]:
     """Diseases first curated in HPO after a date. Curation date is NOT publication date:
-    every row must be checked with `unlisted verify-dates` before use."""
+    every row must be checked with `raregnosis verify-dates` before use."""
     rows = []
     for d in sorted(kb.diseases.values(), key=lambda d: d.first_curated):
         if d.first_curated > curated_after and len(d.terms) >= min_terms and d.genes and d.pmids:

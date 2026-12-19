@@ -1,4 +1,4 @@
-"""Command line: unlisted <command>. Run `unlisted -h` for the full list."""
+"""Command line: raregnosis <command>. Run `raregnosis -h` for the full list."""
 
 from __future__ import annotations
 
@@ -36,7 +36,7 @@ def cmd_build(a, s: Settings):
     kb = _kb(s)
     patients = _patients(s) if a.source == "real" else None
     if a.source == "real" and patients is None:
-        sys.exit("Real patients need data/raw/all_phenopackets.zip: run `unlisted fetch-data` (or use --source synthetic).")
+        sys.exit("Real patients need data/raw/all_phenopackets.zip: run `raregnosis fetch-data` (or use --source synthetic).")
     if patients:
         known = phenopackets.build_known(kb, patients, a.known, a.seed)
         temporal = phenopackets.build_temporal(kb, patients, verified_temporal(Path(a.temporal_csv)), a.seed)
@@ -51,7 +51,7 @@ def cmd_build(a, s: Settings):
         by[(c.cohort, c.split)] = by.get((c.cohort, c.split), 0) + 1
     print(f"wrote {len(cases)} cases to {out}: " + ", ".join(f"{k[0]}/{k[1]}={v}" for k, v in sorted(by.items())))
     if not temporal:
-        print("temporal cohort is empty: run `unlisted temporal-candidates` then `unlisted verify-dates` first.")
+        print("temporal cohort is empty: run `raregnosis temporal-candidates` then `raregnosis verify-dates` first.")
 
 
 def cmd_candidates(a, s: Settings):
@@ -65,7 +65,7 @@ def cmd_candidates(a, s: Settings):
     write_csv(rows, Path(a.out))
     real = sum(1 for r in rows if r["real_patients"])
     print(f"wrote {len(rows)} candidates ({real} with real published patients) to {a.out}. "
-          f"Next: unlisted verify-dates --csv {a.out} --model {model}")
+          f"Next: raregnosis verify-dates --csv {a.out} --model {model}")
 
 
 def cmd_verify(a, s: Settings):
@@ -109,7 +109,7 @@ def cmd_run(a, s: Settings):
     snap = a.snapshot_date or RELIABLE_CUTOFF.get(settings.model, "2025-02-28")
     guard_path = settings.results_dir / "guard.json"
     if "D" in a.configs and a.split == "eval" and not guard_path.exists() and settings.model != "offline-ranker":
-        sys.exit("No calibrated guard found. Run dev first: `unlisted run --split dev --configs C` then `unlisted calibrate`.")
+        sys.exit("No calibrated guard found. Run dev first: `raregnosis run --split dev --configs C` then `raregnosis calibrate`.")
     run_id = a.run_id or datetime.now(timezone.utc).strftime("%Y%m%d-%H%M%S")
     out = settings.results_dir / run_id / "runs.jsonl"
     if settings.model == "offline-ranker":
@@ -170,7 +170,7 @@ def cmd_mcp(a, s: Settings):
 
 def main(argv: list[str] | None = None) -> None:
     s = Settings()
-    p = argparse.ArgumentParser(prog="unlisted", description=__doc__)
+    p = argparse.ArgumentParser(prog="raregnosis", description=__doc__)
     sub = p.add_subparsers(dest="cmd", required=True)
 
     f = sub.add_parser("fetch-data", help="download HPO files and write MANIFEST.json")
@@ -184,7 +184,7 @@ def main(argv: list[str] | None = None) -> None:
     b.add_argument("--known", type=int, default=24)
     b.add_argument("--chimera", type=int, default=20)
     b.add_argument("--temporal-csv", default="data/temporal_candidates.csv")
-    b.add_argument("--seed", default="unlisted-v1")
+    b.add_argument("--seed", default="unlisted-v1")  # original seed: changing it changes the cases
     b.add_argument("--out", default="data/cases.jsonl")
     b.set_defaults(fn=cmd_build)
 

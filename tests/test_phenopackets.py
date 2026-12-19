@@ -1,7 +1,7 @@
 import json
 import zipfile
 
-from unlisted import phenopackets
+from raregnosis_ai import phenopackets
 
 
 def _packet(pid, disease, terms, excluded=()):

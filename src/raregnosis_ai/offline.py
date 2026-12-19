@@ -1,4 +1,4 @@
-"""A no-LLM stand-in for the Anthropic client: `unlisted run --model offline-ranker`.
+"""A no-LLM stand-in for the Anthropic client: `raregnosis run --model offline-ranker`.
 
 It calls rank_diseases once and submits the top hit, with the coverage score as its
 confidence. Two uses: checking an installation without spending API credit, and a

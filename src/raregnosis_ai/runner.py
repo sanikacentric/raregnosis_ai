@@ -4,7 +4,7 @@ A  Claude alone (only submit_answer)
 B  Claude + knowledge tools on a snapshot frozen at the model's knowledge cutoff
    (for temporal cases this hides the disease: the find/characterize-without-it test)
 C  Claude + knowledge tools on the current release + literature (BioLit MCP or built-in PubMed)
-D  C followed by UnlistedGuard and at most one targeted retry. D reuses C's first
+D  C followed by RaregnosisGuard and at most one targeted retry. D reuses C's first
    answer for the same case and repeat, so D - C measures verification, not retrieval.
 """
 

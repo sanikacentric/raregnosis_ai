@@ -3,8 +3,8 @@ from types import SimpleNamespace
 
 import pytest
 
-from unlisted.kb import KnowledgeBase
-from unlisted.ontology import Ontology
+from raregnosis_ai.kb import KnowledgeBase
+from raregnosis_ai.ontology import Ontology
 
 FIX = Path(__file__).parent / "fixtures"
 

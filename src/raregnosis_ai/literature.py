@@ -19,7 +19,7 @@ _last_call = 0.0
 
 def _get(endpoint: str, params: dict, timeout: int = 20) -> bytes:
     global _last_call
-    params = {**params, "tool": "unlisted", "email": os.environ.get("NCBI_EMAIL", "")}
+    params = {**params, "tool": "raregnosis", "email": os.environ.get("NCBI_EMAIL", "")}
     if key := os.environ.get("NCBI_API_KEY"):
         params["api_key"] = key
     wait = (0.11 if "api_key" in params else 0.35) - (time.monotonic() - _last_call)

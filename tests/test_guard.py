@@ -1,4 +1,4 @@
-from unlisted.guard import GuardConfig, calibrate, check
+from raregnosis_ai.guard import GuardConfig, calibrate, check
 
 
 def test_supported_when_disease_explains_patient(kb):

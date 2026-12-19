@@ -1,8 +1,8 @@
 """MCP server exposing the same knowledge tools the benchmark uses.
 
 Use it from any MCP client (Claude Desktop, Claude Code) to explore cases by hand:
-    unlisted mcp            # stdio
-Environment: UNLISTED_DATA_DIR, UNLISTED_SNAPSHOT_DATE (optional as-of date).
+    raregnosis mcp            # stdio
+Environment: RAREGNOSIS_DATA_DIR, RAREGNOSIS_SNAPSHOT_DATE (optional as-of date).
 
 The experiment runner calls the same functions in-process so runs stay fast and
 deterministic; this server is the reusable interface, not a separate implementation.
@@ -22,15 +22,15 @@ from .kb import KnowledgeBase
 from .ontology import Ontology
 from .tools import ToolBox
 
-server = MCPServer("unlisted", instructions="Rare-disease phenotype knowledge tools over versioned HPO data. "
+server = MCPServer("raregnosis", instructions="Rare-disease phenotype knowledge tools over versioned HPO data. "
                    "Research use only; not for clinical decisions.")
 
 
 @lru_cache(maxsize=1)
 def _box() -> ToolBox:
-    data = Path(os.environ.get("UNLISTED_DATA_DIR", "data/raw"))
-    kb = KnowledgeBase.load(data, Ontology.load(data / "hp.obo"), as_of=os.environ.get("UNLISTED_SNAPSHOT_DATE") or None)
-    return ToolBox(kb, use_literature=os.environ.get("UNLISTED_LITERATURE", "1") == "1")
+    data = Path(os.environ.get("RAREGNOSIS_DATA_DIR", "data/raw"))
+    kb = KnowledgeBase.load(data, Ontology.load(data / "hp.obo"), as_of=os.environ.get("RAREGNOSIS_SNAPSHOT_DATE") or None)
+    return ToolBox(kb, use_literature=os.environ.get("RAREGNOSIS_LITERATURE", "1") == "1")
 
 
 @server.tool()
@@ -65,7 +65,7 @@ def search_literature(query: str, max_results: int = 5) -> str:
 
 @server.tool()
 def guard_check(hpo_ids: list[str], disease_id: str, tau: float = 0.6) -> str:
-    """Run UnlistedGuard: does this disease's documented phenotype explain the patient's distinctive features?"""
+    """Run RaregnosisGuard: does this disease's documented phenotype explain the patient's distinctive features?"""
     return json.dumps(check(_box().kb, hpo_ids, disease_id, GuardConfig(tau=tau)).to_dict())
 
 

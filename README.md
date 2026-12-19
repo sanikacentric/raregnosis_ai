@@ -1,10 +1,10 @@
-# Unlisted
+# Raregnosis AI
 
 **Can a Claude agent find rare diseases it was never trained on, and say so honestly when nothing known fits?**
 
 Rare-disease agents such as DeepRare (*Nature*, 2026) show that tools and retrieval improve diagnosis. Every deployed agent, though, also meets cases outside what it knows: diseases described after its training cutoff, evidence that is missing, or patients that no documented disease explains. In those cases the dangerous failure is not a wrong answer but a **confident** wrong answer.
 
-Unlisted is a small, reproducible evaluation harness and demo app built on the Claude API and the Model Context Protocol. It measures how a Claude agent behaves at the edge of its knowledge, and tests a lightweight, deterministic fix.
+Raregnosis AI is a small, reproducible evaluation harness and demo app built on the Claude API and the Model Context Protocol. It measures how a Claude agent behaves at the edge of its knowledge, and tests a lightweight, deterministic fix.
 
 > A reliable AI system must know when its evidence is insufficient, not merely generate a plausible answer.
 
@@ -29,7 +29,7 @@ flowchart TD
   P[Patient case<br/>HPO terms, label hidden] --> C[Claude agent<br/>bounded tool loop, strict tool schemas]
   C <--> H[HPO tools<br/>frozen or current knowledge snapshot]
   C <--> B[BioLit MCP over stdio<br/>PubMed search, abstracts, NCBI Gene]
-  C --> G{UnlistedGuard<br/>IC-weighted phenotype coverage}
+  C --> G{RaregnosisGuard<br/>IC-weighted phenotype coverage}
   G -. one retry with unexplained features .-> C
   G --> S[Supported]
   G --> U[Unverified<br/>disease not in evidence]
@@ -39,9 +39,9 @@ flowchart TD
 
 **One Claude agent and one deterministic gate, with no multi-agent orchestration.** The verifier is plain code, so its effect can be measured without a second model's variance. This follows Anthropic's guidance to start with the simplest workflow and add programmatic checks.
 
-**Literature comes from [BioLit MCP](https://github.com/sanikacentric/biolit-mcp)**, an external MCP server that the runner starts and connects to over stdio. Its outputs are wrapped as untrusted text. The repo also ships its own MCP server (`unlisted mcp`), which exposes the HPO tools and the guard to Claude Desktop or Claude Code.
+**Literature comes from [BioLit MCP](https://github.com/sanikacentric/biolit-mcp)**, an external MCP server that the runner starts and connects to over stdio. Its outputs are wrapped as untrusted text. The repo also ships its own MCP server (`raregnosis mcp`), which exposes the HPO tools and the guard to Claude Desktop or Claude Code.
 
-**UnlistedGuard.** For Claude's top disease, each patient feature gets a credit: the information content of the most specific ancestor it shares with the disease's documented phenotypes, divided by the feature's own information content. Coverage is the information-weighted mean credit. The guard returns:
+**RaregnosisGuard.** For Claude's top disease, each patient feature gets a credit: the information content of the most specific ancestor it shares with the disease's documented phenotypes, divided by the feature's own information content. Coverage is the information-weighted mean credit. The guard returns:
 - `supported`: coverage ≥ τ and at most k unexplained distinctive features
 - `unverified`: the disease is absent from the evidence
 - `insufficient`: it sends the unexplained features back to Claude once, then abstains
@@ -57,7 +57,7 @@ Same model, same cases, same output schema:
 | **A** | none | training only | baseline |
 | **B** | HPO tools | snapshot frozen at the model's knowledge cutoff | retrieval when evidence is outdated |
 | **C** | HPO tools + BioLit MCP | current | value of fresh knowledge (C vs B) |
-| **D** | C + UnlistedGuard | current | value of verification alone (D reuses C's first answer) |
+| **D** | C + RaregnosisGuard | current | value of verification alone (D reuses C's first answer) |
 | control | `--model offline-ranker` | phenotype ranker, no LLM | does Claude add anything over matching? |
 
 ---
@@ -78,8 +78,8 @@ pytest -q                                              # 32 tests (1 is Windows-
 ### 2. Get the data and build the cases (2 minutes)
 
 ```bash
-unlisted fetch-data          # HPO ontology + annotations + phenopacket-store (~60 MB), checksums in data/raw/MANIFEST.json
-unlisted build-cohorts       # 24 known (real patients) + 20 chimera -> data/cases.jsonl
+raregnosis fetch-data          # HPO ontology + annotations + phenopacket-store (~60 MB), checksums in data/raw/MANIFEST.json
+raregnosis build-cohorts       # 24 known (real patients) + 20 chimera -> data/cases.jsonl
 ```
 
 ### 3. See the demo app with no API key
@@ -103,12 +103,12 @@ set -a; source .env; set +a          # Windows PowerShell: set each variable wit
 
 ```bash
 # Dev split: fit the guard thresholds on dev data only
-unlisted run --split dev --configs C --run-id dev
-unlisted calibrate --runs results/dev/runs.jsonl
+raregnosis run --split dev --configs C --run-id dev
+raregnosis calibrate --runs results/dev/runs.jsonl
 
 # Evaluation split: all four configurations, three repeats, hard budget cap
-unlisted run --split eval --configs A B C D --repeats 3 --run-id eval --budget 40
-unlisted report --runs results/eval/runs.jsonl
+raregnosis run --split eval --configs A B C D --repeats 3 --run-id eval --budget 40
+raregnosis report --runs results/eval/runs.jsonl
 streamlit run dashboard/app.py       # choose "eval" in the sidebar
 ```
 
@@ -119,13 +119,13 @@ Expected cost is about $20–35 on `claude-sonnet-5-5`, depending on tool use. R
 Current Claude models have a June 2026 cutoff, so use a model with an earlier cutoff for this cohort. `claude-haiku-4-5` has a reliable cutoff of Feb 2025 and training data through Jul 2025.
 
 ```bash
-unlisted temporal-candidates --model claude-haiku-4-5     # ~250 diseases, most with real published patients
-unlisted verify-dates --model claude-haiku-4-5            # PubMed publication dates; marks eligible rows
+raregnosis temporal-candidates --model claude-haiku-4-5     # ~250 diseases, most with real published patients
+raregnosis verify-dates --model claude-haiku-4-5            # PubMed publication dates; marks eligible rows
 # Review data/temporal_candidates.csv by hand: alternate disease names, earlier descriptions. Then:
-unlisted build-cohorts
-unlisted run --model claude-haiku-4-5 --split dev --configs C --run-id haiku-dev
-unlisted calibrate --runs results/haiku-dev/runs.jsonl
-unlisted run --model claude-haiku-4-5 --split eval --cohort known temporal chimera --repeats 3 --run-id haiku-eval
+raregnosis build-cohorts
+raregnosis run --model claude-haiku-4-5 --split dev --configs C --run-id haiku-dev
+raregnosis calibrate --runs results/haiku-dev/runs.jsonl
+raregnosis run --model claude-haiku-4-5 --split eval --cohort known temporal chimera --repeats 3 --run-id haiku-eval
 ```
 
 ### The demo app
@@ -168,12 +168,12 @@ Every rate is reported as `numerator/denominator` with a 95% cluster-bootstrap i
 ## Repository
 
 ```
-src/unlisted/
+src/raregnosis_ai/
   ontology.py     HPO parser: ancestors, synonyms, lookup
   kb.py           disease annotations, date-frozen snapshots, information content, coverage, disease and gene ranking
   phenopackets.py real published patients from phenopacket-store
   cohorts.py      known / chimera / temporal cases, dev-eval split
-  guard.py        UnlistedGuard and dev-only calibration
+  guard.py        RaregnosisGuard and dev-only calibration
   tools.py        strict tool schemas shared by the runner and the MCP server
   agent.py        bounded Claude tool loop (Anthropic SDK, prompt caching, structured final answer)
   mcp_client.py   connects external MCP servers (BioLit) into the tool loop
@@ -182,7 +182,7 @@ src/unlisted/
   metrics.py      metric definitions with bootstrap intervals
   offline.py      no-LLM ranker control
   literature.py   publication-date verification and a fallback PubMed client
-  cli.py          `unlisted` command
+  cli.py          `raregnosis` command
 dashboard/app.py  demo app
 tests/            deterministic tests, including a real stdio MCP round trip
 docs/             methodology and demo script
@@ -191,8 +191,8 @@ docs/             methodology and demo script
 Use this repo's tools from Claude Desktop or Claude Code:
 
 ```json
-{"mcpServers": {"unlisted": {"command": "unlisted", "args": ["mcp"],
-  "env": {"UNLISTED_DATA_DIR": "/absolute/path/to/unlisted/data/raw"}}}}
+{"mcpServers": {"raregnosis": {"command": "raregnosis", "args": ["mcp"],
+  "env": {"RAREGNOSIS_DATA_DIR": "/absolute/path/to/raregnosis/data/raw"}}}}
 ```
 
 ## Design decisions

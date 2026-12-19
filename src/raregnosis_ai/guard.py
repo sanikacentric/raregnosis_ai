@@ -1,4 +1,4 @@
-"""UnlistedGuard: a deterministic evidence-sufficiency check on Claude's top hypothesis.
+"""RaregnosisGuard: a deterministic evidence-sufficiency check on Claude's top hypothesis.
 
 It answers one question: do the documented phenotypes of the proposed disease explain
 this patient's distinctive features? The score is an explainability heuristic, not a
@@ -19,7 +19,7 @@ Decision = Literal["supported", "unverified", "insufficient"]
 
 @dataclass(frozen=True)
 class GuardConfig:
-    tau: float = 0.6                 # minimum coverage; set on the dev split with `unlisted calibrate`
+    tau: float = 0.6                 # minimum coverage; set on the dev split with `raregnosis calibrate`
     distinctive_ic: float = 5.0      # terms at least this informative must be explained
     unexplained_credit: float = 0.5  # below this credit a distinctive term counts as unexplained
     max_unexplained: int = 1         # real patients often have one unrelated distinctive finding

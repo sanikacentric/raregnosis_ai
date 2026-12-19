@@ -1,6 +1,6 @@
 import math
 
-from unlisted.kb import parse_frequency
+from raregnosis_ai.kb import parse_frequency
 
 
 def test_obo_parsing(ont):

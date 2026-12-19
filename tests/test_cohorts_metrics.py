@@ -2,8 +2,8 @@ import json
 
 import pandas as pd
 
-from unlisted.cohorts import Case, load_cases, patient_terms, save_cases
-from unlisted.metrics import annotate, matches, selective_curve, summarize
+from raregnosis_ai.cohorts import Case, load_cases, patient_terms, save_cases
+from raregnosis_ai.metrics import annotate, matches, selective_curve, summarize
 
 
 def test_patient_terms_deterministic(kb):
